@@ -34,8 +34,8 @@ README.md
 
 ### 0) (Optional) Use Docker
 ```bash
-docker build -t utimer-repro ./docker
-docker run --rm -it -v $(pwd):/work -w /work utimer-repro bash
+docker build -t utimer-repro -f docker/Dockerfile .
+docker run --rm -it -v "$(pwd):/work" -w /work utimer-repro bash
 ```
 
 ### 1) Python environment (host or docker)
@@ -93,7 +93,7 @@ make simulate
 make analyze
 ```
 
-The Makefile uses the environment created by `make setup`. Override `PYTHON` if dependencies are installed elsewhere. Each simulation writes a unique CSV file; aggregation reads all matching logs. Repeated runs with the same seed reproduce the numerical samples (not timestamps).
+The Makefile uses the environment created by `make setup`. Override `PYTHON` if dependencies are installed elsewhere. Each successful simulation publishes a unique CSV file only after writing all rows; failed or in-progress runs are not included. Aggregation reads all matching completed logs. Repeated runs with the same seed reproduce the numerical samples (not timestamps).
 
 ## Configuration
 

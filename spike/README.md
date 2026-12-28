@@ -25,3 +25,4 @@ To compile the provided `core.c` file, run the following command in your termina
 
 ```bash
 gcc core.c -o adaptive_timer
+```

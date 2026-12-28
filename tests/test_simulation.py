@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +36,18 @@ class SimulationTest(unittest.TestCase):
             result = self.run_sim(directory, "--reps", "0")
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(list(Path(directory).glob("*.csv")))
+
+    def test_bad_distribution_does_not_publish_partial_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            config = yaml.safe_load((ROOT / "config/config.yaml").read_text())
+            # A late failure after earlier workloads have written rows.
+            del config["distributions"]["iot"]["latency_ms"]["adaptive"]
+            cfg = directory / "bad.yaml"
+            cfg.write_text(yaml.safe_dump(config))
+            result = self.run_sim(directory, "--config", str(cfg), "--reps", "1")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(list(directory.glob("logs_*")))
 
 if __name__ == "__main__":
     unittest.main()
