@@ -17,7 +17,8 @@ Reproducible implementation & evaluation kit for **User-Aware Adaptive Timer for
 ```
 android/                    # Android foreground service + AlarmManager reference
   app/src/main/java/com/example/utimer/
-  app/src/main/res/xml/
+  AndroidManifest.HINT.txt   # manifest integration notes
+spike/                      # standalone C simulation
 iot/                        # RTC-assisted suspend/resume reference (C)
 scripts/                    # Workload simulator & runner
 analysis/                   # Aggregation scripts -> CSV summaries
@@ -57,8 +58,8 @@ python analysis/make_tables.py
 
 ### 4) Android reference (AlarmManager + ForegroundService)
 - Minimal example to demonstrate **adaptive idle threshold T** updates and **context-aware α/β**.
-- Import `android/` into Android Studio (AGP 8+, Kotlin 1.9+). Connect a device (API 29+). 
-- Toggle modes via quick settings tile or in-app UI (placeholder) to simulate AR/VR vs Night modes.
+- The checked-in Android files are reference Kotlin sources and manifest notes, not a complete Gradle project. Integrate them into an Android application and test on a supported device. 
+- Supply your own UI or context inputs to simulate AR/VR versus Night modes.
 - Logs are emitted with `Logcat` tag `UTimer`.
 
 > ⚠️ This project is a **reference**. Integrate the `UTimerManager` into your app/service and map *real* context signals (active app, time-of-day, sensor hints).
@@ -81,12 +82,23 @@ python analysis/make_tables.py
 
 This yields energy/latency distributions per workload×policy in `data/out/summary.csv`. The parameterization in `config/config.yaml` matches the paper’s narrative: energy savings **15–25%**, average latency **< 50 ms**, and AR/VR **frame drop < 1%** in the Adaptive policy (simulator uses stochastic models calibrated to those ranges).
 
-> For *real devices*, log `(timestamp, event, energy_sample, latency, context)` in your platform and feed the CSV to `analysis/make_tables.py` unchanged.
+> The simulator samples configured synthetic distributions; it is not a physical-device benchmark. For measured data, convert records to the expected CSV columns: `timestamp,workload,policy,energy_mj,latency_ms,frame_drop,jitter_ms`. Do not treat synthetic outcomes as measured hardware savings.
+
+## Local checks and Make targets
+
+```bash
+make setup
+make test
+make simulate
+make analyze
+```
+
+The Makefile uses the environment created by `make setup`. Override `PYTHON` if dependencies are installed elsewhere. Each simulation writes a unique CSV file; aggregation reads all matching logs. Repeated runs with the same seed reproduce the numerical samples (not timestamps).
 
 ## Configuration
 
 See `config/config.yaml`:
-- thresholds per workload
+- workload and policy lists; default repetition count and seed
 - (α, β) per mode
 - randomization bounds for energy/latency distributions
 
